@@ -30,6 +30,7 @@ roadmap. This file governs *how* code is written.
 | `make docs-serve` / `make docs-build` | live docs / strict build |
 | `make release-bump VERSION=X.Y.Z` | bump `version.py` + promote CHANGELOG + rebuild JS bundles |
 | `make release-publish` | workstation release (prepare → publish → finalize) |
+| `RELEASE_BRANCH=release/X.Y.Z make release-check-branch` | refuse a release branch whose version file, CHANGELOG heading or tag does not name X.Y.Z |
 | `make build-js` | rebuild the committed JS bundles (esbuild, in `js/`) |
 | `make build` | `build-js` + `uv build` (sdist + wheel) |
 
@@ -217,7 +218,7 @@ Change a rule here and change the config with it, or they drift apart again.
 ## Branching
 
 When working on a new feature or a version bump, **ALWAYS** switch to a new branch first
-(`git checkout -b feat/...` or `release/vX.Y.Z`) and push to that branch. Never commit
+(`git checkout -b feat/...` or `release/X.Y.Z`) and push to that branch. Never commit
 feature work or version bumps directly to `main`, and never push to `main` from the local
 checkout — `main` only advances via merged PRs (or, for releases, the tagged commit
 produced by CI on the release commit).
@@ -258,6 +259,13 @@ make release-bump VERSION=0.2.0   # also rebuilds the JS bundles (version baked 
 git diff && git commit -am "Release 0.2.0" && git push -u origin release/0.2.0 && gh pr create
 # 3. Merge to main. release.yml detects the bump, runs the full flow, tags/publishes.
 ```
+
+A release branch is named `release/X.Y.Z`, or `release/X.Y.Z-anything` with a suffix; a
+`v` before the version (`release/vX.Y.Z`) is refused. A PR from such a branch runs
+`make release-check-branch` in CI (the `release branch version` job): it fails until
+`django_tiptap_editor/version.py` reads X.Y.Z, CHANGELOG.md has a `## [X.Y.Z]` section
+with content and `vX.Y.Z` is not yet tagged, since a merge without the bump releases
+nothing.
 
 `release-bump` refuses to run on a dirty tree (`allow_dirty = false`). For an end-to-end
 workstation release, `make release-publish` runs prepare → `uv publish` → finalize; set
