@@ -58,7 +58,7 @@ packages = ["django_tiptap_editor"]
 dev = [
     "ruff>=0.9.0",
     "ty>=0.0.32",
-    "pre-commit>=3.8.0",
+    "pre-commit>=3.8.0; python_version >= '3.11'",
     "pytest>=8.0",
     "pytest-django>=4.11.1",
     "pytest-cov>=5.0",
