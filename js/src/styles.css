@@ -534,6 +534,50 @@
   outline: none;
 }
 
+/* The Django admin styles bare elements inside its forms (a heading as a title
+   bar, a list indented past the label column with no bullets), so on an admin
+   page the content goes back to the browser's defaults. Scoped by the attribute
+   the admin puts on <body>: a site that styles its own editors is untouched.
+   :where() holds each rule at two classes, above the admin's rules and no higher
+   than the content rules that follow. Lists inherit rather than revert, which
+   would drop an <ol type>. */
+:where(body[data-admin-utc-offset]) .django-tiptap .ProseMirror :where(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, pre, code, hr) {
+  margin: revert;
+  padding: revert;
+  border: revert;
+  background: revert;
+  color: revert;
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  line-height: revert;
+  letter-spacing: revert;
+  text-align: revert;
+  text-transform: revert;
+  vertical-align: revert;
+}
+
+:where(body[data-admin-utc-offset]) .django-tiptap .ProseMirror :where(li) {
+  list-style: inherit;
+}
+
+:where(body[data-admin-utc-offset]) .django-tiptap .ProseMirror :where(hr) {
+  height: revert;
+}
+
+:where(body[data-admin-utc-offset]) .django-tiptap .ProseMirror :where(code strong) {
+  color: revert;
+}
+
+:where(body[data-admin-utc-offset]) .django-tiptap .ProseMirror :where(a) {
+  text-decoration: revert;
+}
+
+:where(body[data-admin-utc-offset]) .django-tiptap .ProseMirror :where(th, td, img) {
+  text-align: revert;
+  vertical-align: revert;
+}
+
 .django-tiptap .ProseMirror > * + * {
   margin-top: 0.6em;
 }
