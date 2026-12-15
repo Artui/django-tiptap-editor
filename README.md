@@ -9,31 +9,21 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![License](https://img.shields.io/pypi/l/django-tiptap-editor.svg)](LICENSE)
 
-A reusable, pip-installable Django package providing a **drop-in rich-text editor**
-backed by [TipTap](https://tiptap.dev) (headless ProseMirror): a form `Widget`, an
-admin widget, a `ModelAdmin` mixin, a settings default, and vendored static assets —
-**node-free for consumers**.
+The [TipTap](https://tiptap.dev) rich-text editor for Django forms and the admin, with no npm.
 
-## What this is
+```python
+class ArticleAdmin(TipTapModelAdminMixin, admin.ModelAdmin):
+    pass  # every TextField becomes a TipTap editor
+```
 
-A reusable rich-text editor for Django: a form `Widget`, an admin widget, a
-`ModelAdmin` mixin, a settings-driven config, and committed static assets — with a
-clean, options-object surface and its own config schema.
+- **Safe by default.** HTML is cleaned on the server to what that field's editor can produce,
+  so a request that skips the editor cannot store a script.
+- **Ready to use.** Tables, images with upload, links, lists, colours and a source view, in
+  English and Swedish.
+- **HTML or JSON.** Store HTML, or keep TipTap's own document in a `TipTapJSONField`.
+- **Extensible.** Add extensions, toolbar buttons and themes without a build step.
 
-- Stored value is **HTML by default** (render it with `|tiptap_html`); optional JSON
-  storage via `TipTapJSONField` keeps the canonical ProseMirror doc plus a safe,
-  server-derived HTML mirror.
-- **Sanitised on the server**, not only in the browser: submitted markup is reduced to
-  an allowlist built from the extensions that field's editor actually mounts, so a
-  direct POST that skips the editor cannot store a script, or a heading on a field
-  without headings — and no extra dependency is needed.
-- **Node-free for consumers**: the editor ships as a committed, self-contained bundle.
-  An optional glue-only ESM build lets you bring your own TipTap via CDN / import maps.
-- Extensible without a build step: a runtime registry for custom extensions, toolbar
-  buttons, and layered (CSS-variable) theming.
-- Full toolbar (formatting, font size/family, colour, highlight, lists, alignment,
-  links, images, tables, source view), image upload + library picker, merge tags, and
-  en/sv i18n out of the box.
+Django 4.2 and later, Python 3.10 and later. Alpha: the API may change between minor releases.
 
 ## Installation
 
