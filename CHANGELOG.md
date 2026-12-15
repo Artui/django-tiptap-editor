@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Headings, lists and quotes in the Django admin look like headings, lists and quotes.** The
+  admin's own stylesheet reached the editor's content: an `h2` was drawn as a blue title bar, and
+  a bulleted list lost its bullets and moved right. On an admin page the content now starts from
+  the browser's defaults. Only the display changes, not what is stored, and editors outside the
+  admin are untouched. If you style `.ProseMirror` elements in the admin yourself, a rule now
+  needs `.django-tiptap .ProseMirror` in front to win.
+
 ### Documentation
 
-- **The README opens with what the editor does and the one mixin that adds it to the admin.**
+- **The README opens with what the editor does, a picture of it and the one mixin that adds it to the admin.**
 
 ## [0.19.0] — 2026-11-23
 

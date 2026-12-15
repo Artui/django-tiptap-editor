@@ -11,6 +11,8 @@
 
 The [TipTap](https://tiptap.dev) rich-text editor for Django forms and the admin, with no npm.
 
+![The editor in the Django admin, holding a heading, a paragraph with a link, a table and a bulleted list](https://raw.githubusercontent.com/Artui/django-tiptap-editor/main/docs/images/admin-editor.png)
+
 ```python
 class ArticleAdmin(TipTapModelAdminMixin, admin.ModelAdmin):
     pass  # every TextField becomes a TipTap editor
