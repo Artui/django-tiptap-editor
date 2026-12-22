@@ -49,7 +49,7 @@ repos:
       # what it imports to the page.
       - id: tiptap-runtime-only
         name: "js/src takes every TipTap value from tiptap-runtime.ts"
-        entry: '^\s*(import|export)\s+(?!type\b)([\w$*{},\s]+?\bfrom\s*)?["''](@tiptap/|prosemirror-)|^(?!\s*(//|/?\*))[^\n]*\b(import|require)\s*\(\s*["''`](@tiptap/|prosemirror-)[^"''`]*["''`]\s*\)(?!\.[A-Z])'
+        entry: '^\s*(import|export)(?!\s+type\b)\s+((?:[\w$*{},\s]|/\*(?:(?!\*/).)*\*/|//[^\n]*\n)+?\bfrom\s*)?["''](@tiptap/|prosemirror-)|^(?!\s*(//|/?\*))[^\n]*\b(require\s*\(\s*["''`](@tiptap/|prosemirror-)|import\s*\(\s*["''`](@tiptap/|prosemirror-)[^"''`]*["''`]\s*,?\s*\)(?!\.[A-Z]))'
         language: pygrep
         args: [--multiline]
         files: '^js/src/.*\.ts$'
