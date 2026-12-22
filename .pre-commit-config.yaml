@@ -41,7 +41,7 @@ repos:
 
       - id: import-from-the-defining-module
         name: "inside the package, import a name from the module that defines it"
-        entry: '^\s*(from\s+django_tiptap_editor(\.(?!(apps|constants|version)\b)\w+)?\s+import|import\s+django_tiptap_editor\b)'
+        entry: '^\s*(from\s+django_tiptap_editor(\.(?!(apps|constants|version)\b)\w+|\.(admin\.mixin|forms\.fields|forms\.json_field|widgets\.admin_tiptap))?\s+import|import\s+([\w.]+(\s+as\s+\w+)?\s*,\s*)*django_tiptap_editor\b)'
         language: pygrep
         files: '^django_tiptap_editor/.*\.py$'
 
@@ -49,8 +49,9 @@ repos:
       # what it imports to the page.
       - id: tiptap-runtime-only
         name: "js/src takes every TipTap value from tiptap-runtime.ts"
-        entry: '^(?!\s*(import\s+type\b|//|\*)).*\b(from|import)\s*\(?\s*["''](@tiptap/|prosemirror-)'
+        entry: '^\s*(import|export)\s+(?!type\b)([\w$*{},\s]+?\bfrom\s*)?["''](@tiptap/|prosemirror-)|^(?!\s*(//|/?\*))[^\n]*\b(import|require)\s*\(\s*["''`](@tiptap/|prosemirror-)[^"''`]*["''`]\s*\)(?!\.[A-Z])'
         language: pygrep
+        args: [--multiline]
         files: '^js/src/.*\.ts$'
         exclude: '^js/src/tiptap-runtime\.ts$'
 

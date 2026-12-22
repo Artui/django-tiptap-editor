@@ -130,6 +130,7 @@ def newest(versions: list[str], line: tuple[int, ...] | None = None) -> str | No
 
 
 def read_mirrors() -> list[tuple[str, str | None]]:
+    """Each mirror and the version it states, or None when its pattern no longer matches."""
     found: list[tuple[str, str | None]] = []
     for path, pattern in MIRRORS:
         try:
@@ -147,7 +148,7 @@ def render(
     ranges: list[tuple[str, str]],
     mirrors: list[tuple[str, str | None]],
 ) -> tuple[str, bool]:
-    """Each mirror and the version it states, or None when its pattern no longer matches."""
+    """Return the markdown report and whether anything drifted."""
     in_line: list[str] = []
     beyond_line: list[str] = []
     for name, pinned in sorted(pins.items()):
