@@ -1264,10 +1264,10 @@ A <code>features</code> list in the merged config is written out resolved, with 
 every dependency included and sorted, whichever <code>get_config</code> produced it. See
 <a href="../configuration/#restricting-features">Restricting features</a>.</p>
 <h3 id="admintiptapwidgettiptapwidget"><code>AdminTipTapWidget(TipTapWidget)</code><a class="headerlink" href="#admintiptapwidgettiptapwidget" title="Permanent link">&para;</a></h3>
-<p><code>django_tiptap_editor.widgets.admin_tiptap.AdminTipTapWidget</code> — admin-sized variant
+<p><code>django_tiptap_editor.widgets.AdminTipTapWidget</code> — admin-sized variant
 (taller default via <code>admin_defaults</code>).</p>
 <h3 id="tiptapmodeladminmixin"><code>TipTapModelAdminMixin</code><a class="headerlink" href="#tiptapmodeladminmixin" title="Permanent link">&para;</a></h3>
-<p><code>django_tiptap_editor.admin.mixin.TipTapModelAdminMixin</code> — mix in before
+<p><code>django_tiptap_editor.admin.TipTapModelAdminMixin</code> — mix in before
 <code>admin.ModelAdmin</code>. Swaps <code>AdminTipTapWidget</code> onto <code>TextField</code>s, and makes their form field a
 <code>TipTapFormField</code> so the admin cleans them, unless the admin names its own <code>form_class</code> for
 <code>TextField</code> in <code>formfield_overrides</code> or the field in <code>Meta.field_classes</code>.
@@ -1314,7 +1314,7 @@ admin leaves off its form through <code>readonly_fields</code>, <code>exclude</c
 change the answer, and no startup check can call them; silence it with
 <code>SILENCED_SYSTEM_CHECKS</code> where one of those keeps the widget off the field.</p>
 <h3 id="tiptapformfieldformscharfield"><code>TipTapFormField(forms.CharField)</code><a class="headerlink" href="#tiptapformfieldformscharfield" title="Permanent link">&para;</a></h3>
-<p><code>django_tiptap_editor.forms.fields.TipTapFormField</code> — a <code>CharField</code> whose default widget
+<p><code>django_tiptap_editor.forms.TipTapFormField</code> — a <code>CharField</code> whose default widget
 is <code>TipTapWidget</code>. It cleans with <code>sanitize_html</code> against <code>get_html_schema(config)</code>, where
 <code>config</code> is its widget's merged config, so a field restricted by <code>features</code> stores only what
 those features emit. A widget that is not a <code>TipTapWidget</code> gets the unrestricted allowlist.

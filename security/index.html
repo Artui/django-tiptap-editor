@@ -1120,7 +1120,7 @@ decides what the stored value means:</p>
   as text, or the whole thing as text when it starts with none. So <code>&amp;ltimg</code> is stored
   as <code>&amp;lt;img</code>, which shows as <code>&lt;img</code> before and after, and <code>&amp;bar</code> as <code>&amp;amp;bar</code>. A
   reference written with its semicolon is kept as written, known name or not. One
-  exception depends on the Python version: on Python 3.10 to 3.13, <code>html.parser</code>
+  exception depends on the Python version: on Python 3.11 to 3.13, <code>html.parser</code>
   passes a reference that is the very last thing in the input along as text, so
   <code>x &amp;lt</code> is stored as <code>x &amp;amp;lt</code> and shows as <code>x &amp;lt</code> rather than <code>x &lt;</code>. The
   editor never writes a field that ends mid-reference.</li>
@@ -1131,7 +1131,7 @@ decides what the stored value means:</p>
   that is written as text rather than read the browser's way, so
   <code>&lt;p&gt;&amp;#1a&lt;img src=x onerror=alert(1)&gt;&lt;/p&gt;</code> is stored as
   <code>&lt;p&gt;&amp;amp;#1a&amp;lt;img src=x onerror=alert(1)&amp;gt;&amp;lt;/p&amp;gt;&lt;/p&gt;</code> and the rest of
-  the field shows as typed. Python 3.10 to 3.13 store the same when no semicolon
+  the field shows as typed. Python 3.11 to 3.13 store the same when no semicolon
   comes later in the field; where one does, they pass <code>&amp;#</code> along as text and
   parse what follows as markup, filtered as usual.</li>
 <li><strong>Markup the field ends inside of is written as text, which is not how a browser
