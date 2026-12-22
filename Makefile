@@ -88,7 +88,8 @@ release-bump:
 #   release-publish-prepare   — version short-circuit, pytest, uv build, extract
 #                               CHANGELOG section. Called by release.yml on every
 #                               push to main; no-ops unless the version was
-#                               bumped past the most recent vX.Y.Z tag.
+#                               bumped past the most recent vX.Y.Z tag, or
+#                               this is a re-run on the tagged commit.
 #   release-publish-finalize  — tag vX.Y.Z, push it, create the GitHub Release.
 #                               Called after PyPI publish succeeds in CI.
 #   release-publish           — prepare → uv publish → finalize. For end-to-end
