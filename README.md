@@ -25,7 +25,7 @@ class ArticleAdmin(TipTapModelAdminMixin, admin.ModelAdmin):
 - **HTML or JSON.** Store HTML, or keep TipTap's own document in a `TipTapJSONField`.
 - **Extensible.** Add extensions, toolbar buttons and themes without a build step.
 
-Django 4.2 and later, Python 3.10 and later. Alpha: the API may change between minor releases.
+Django 4.2 and later, Python 3.11 and later. Alpha: the API may change between minor releases.
 
 ## Installation
 

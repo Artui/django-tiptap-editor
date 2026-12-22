@@ -399,7 +399,7 @@ MAX_DOCUMENT_DEPTH = 100
 # ``json.dumps``, which Django's JSONField runs in ``validate`` and again on
 # save, and which recurses per level: an array nested about 950 levels inside a
 # node's ``attrs`` -- a 2 KB body that parses -- raised RecursionError there on
-# Python 3.10.
+# Python 3.11, where the encoder counts against the recursion limit.
 MAX_JSON_DEPTH = 4 * MAX_DOCUMENT_DEPTH
 
 # Empty base config: JS fills defaults for omitted keys, so Python keeps no

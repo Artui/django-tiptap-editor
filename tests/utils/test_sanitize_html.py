@@ -448,7 +448,7 @@ def test_a_reference_that_ends_the_input_is_read_as_the_parser_reports_it(
 
 _T = TypeVar("_T")
 # Every timing bound in this module. It has to clear the slowest honest run:
-# coverage traces every line on Python 3.10 (3.12 and later use a cheaper hook),
+# coverage traces every line on Python 3.11 (3.12 and later use a cheaper hook),
 # which takes the closing-tag inputs from about 0.4 seconds to about 1.3 in a
 # container here and to 2.5 on a CI runner, where a bound of 2.5 failed three
 # cells in a row. The quadratic runs are 15 to 31 seconds at these sizes, untraced.

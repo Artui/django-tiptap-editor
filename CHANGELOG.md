@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Python 3.10 support.** Python 3.10 reached its end of life in October 2026. This package now
+  needs Python 3.11 or later; 0.19.1 is the last release that supports 3.10.
+
 ## [0.19.1] — 2026-12-15
 
 ### Fixed

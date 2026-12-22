@@ -45,10 +45,10 @@ def test_to_python_parses_a_mapping() -> None:
 
 
 # Bodies ``json.loads`` raises on with something other than JSONDecodeError. The
-# decoder's depth limit is the recursion limit on Python 3.10 and 3.11, about ten
+# decoder's depth limit is the recursion limit on Python 3.11, about ten
 # thousand on 3.12 and 3.13, and the C stack on 3.14 (some 74,000 levels on an
 # 8 MB stack), so a million levels is past every one of them for a 2 MB string.
-# The integer is past the 4300-digit conversion limit Python 3.10.7 introduced.
+# The integer is past the 4300-digit conversion limit of ``int``.
 _UNDECODABLE = [
     pytest.param(
         '{"doc": {"type": "doc", "attrs": ' + "[" * 1_000_000 + "]" * 1_000_000 + '}, "html": ""}',
