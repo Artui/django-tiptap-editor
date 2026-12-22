@@ -1,33 +1,3 @@
-"""Compare the exact JS pins in js/package.json against what npm serves today.
-
-The sibling packages let their manifests declare ranges and close the resulting
-gap with a scheduled job that resolves the newest versions the range admits and
-runs the suite. js/package.json declares no ranges: every dependency is an exact
-version, because the bundles committed under
-django_tiptap_editor/static/django_tiptap_editor/ are built from them and the
-fidelity corpus is validated against that exact build. A resolve-what-the-
-manifest-allows job would therefore resolve straight back to the pins and report
-green forever, which is worse than no job at all.
-
-This is the check that replaces it. It asks the registry what exists rather than
-what a range admits, so a pin that has fallen behind is visible even though
-nothing in the repo can move on its own. It also re-checks the places that
-restate the TipTap pin by hand, because a mirror that disagrees with the pin is
-the same failure arriving from the inside. That half needs no network, so
-tests/test_js_pin_mirrors.py runs it on every pull request as well.
-
-Exit codes are the interface the workflow reads:
-
-    0  every pin is the newest usable release, and the mirrors agree
-    1  drift: a newer release exists, or a mirror disagrees
-    2  the check itself could not run (network, bad JSON, missing file)
-
-Two is deliberately distinct from one. Drift is news, not a fault, and a job
-that goes red because upstream published a patch teaches its reader to ignore
-it. A check that could not reach the registry has learned nothing, and that is
-a fault worth a red run.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -74,6 +44,8 @@ MIRRORS: tuple[tuple[Path, str], ...] = (
 # The package whose version the mirrors restate.
 MIRRORED_PIN = "@tiptap/core"
 
+# What upstream-drift.yml reads. Drift is news and leaves the run green; a check
+# that could not run learned nothing, and turns it red.
 EXIT_CLEAN = 0
 EXIT_DRIFTED = 1
 EXIT_BROKEN = 2
@@ -110,7 +82,7 @@ def read_pins() -> tuple[dict[str, str], list[tuple[str, str]]]:
 
 
 def fetch_versions(name: str) -> list[str]:
-    """Every non-deprecated stable version the registry currently serves."""
+    """Every stable version npm serves, less the deprecated: some @tiptap 3.0.0s were withdrawn."""
     url = f"{REGISTRY}/{name.replace('/', '%2f')}"
     request = urllib.request.Request(
         url,
@@ -124,8 +96,6 @@ def fetch_versions(name: str) -> list[str]:
             break
         except (urllib.error.URLError, TimeoutError, ValueError) as exc:
             last = exc
-            # A registry blip must not be reported as a pin having drifted, so
-            # retry rather than let one bad response decide the run.
             time.sleep(2 * (attempt + 1))
     else:
         raise CheckFailed(f"{name}: registry unreachable after 3 attempts ({last})")
@@ -133,10 +103,6 @@ def fetch_versions(name: str) -> list[str]:
     versions = document.get("versions", {})
     if not versions:
         raise CheckFailed(f"{name}: registry returned no versions")
-    # A deprecated release is not somewhere to move a pin to. Skipping them is
-    # not cosmetic here: several @tiptap/* packages published a 3.0.0 they then
-    # deprecated as a mistake, and reporting that as the newest major would send
-    # the reader after a migration that upstream had already withdrawn.
     return [
         version
         for version, metadata in versions.items()
@@ -152,14 +118,7 @@ def sort_key(version: str) -> tuple[int, int, int]:
 
 
 def line_of(version: str) -> tuple[int, ...]:
-    """The release line a version belongs to, as a caret on it would read it.
-
-    Below 1.0.0 npm's caret stops at the next minor rather than the next major,
-    because a 0.x minor is where that ecosystem puts its breaking changes. The
-    js-line-latest job relaxes the pins with a caret, so this has to agree with
-    it: an esbuild 0.29.0 is a different line from a pinned 0.28.1, and saying
-    otherwise would have this check recommend a bump that job never tested.
-    """
+    """The release line a caret on this version stays in, as the js-line-latest job relaxes pins."""
     major, minor, _ = sort_key(version)
     return (0, minor) if major == 0 else (major,)
 
@@ -171,6 +130,7 @@ def newest(versions: list[str], line: tuple[int, ...] | None = None) -> str | No
 
 
 def read_mirrors() -> list[tuple[str, str | None]]:
+    """Each mirror and the version it states, or None when its pattern no longer matches."""
     found: list[tuple[str, str | None]] = []
     for path, pattern in MIRRORS:
         try:
@@ -178,9 +138,6 @@ def read_mirrors() -> list[tuple[str, str | None]]:
         except OSError as exc:
             raise CheckFailed(f"could not read {path.name}: {exc}") from exc
         matched = re.search(pattern, text, re.MULTILINE)
-        # None rather than an exception: the constant having been renamed or
-        # removed is exactly the kind of silent divergence this check exists to
-        # surface, and it should be reported, not crash the run.
         found.append((str(path.relative_to(REPO_ROOT)), matched[1] if matched else None))
     return found
 
@@ -191,7 +148,7 @@ def render(
     ranges: list[tuple[str, str]],
     mirrors: list[tuple[str, str | None]],
 ) -> tuple[str, bool]:
-    """Render the report. Returns the markdown and whether anything drifted."""
+    """Return the markdown report and whether anything drifted."""
     in_line: list[str] = []
     beyond_line: list[str] = []
     for name, pinned in sorted(pins.items()):
@@ -286,7 +243,9 @@ def render(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description="Compare the exact JS pins in js/package.json against what npm serves today."
+    )
     parser.add_argument(
         "--report",
         type=Path,
@@ -303,9 +262,7 @@ def main() -> int:
             line_latest = newest(versions, line=line_of(pinned))
             overall = newest(versions)
             latest[name] = (line_latest, overall)
-            # Always printed, drift or not: a green run that names every version
-            # it looked at is auditable, and a run that only speaks up when it
-            # is unhappy is indistinguishable from one that did nothing.
+            # Printed without drift too, so a green run shows what it compared.
             print(f"{name:<40} pinned {pinned:<10} line {line_latest or '-':<10} newest {overall}")
         for path, value in mirrors:
             print(f"{path:<40} says {value or 'nothing'}")

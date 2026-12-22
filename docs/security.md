@@ -88,7 +88,7 @@ decides what the stored value means:
   as text, or the whole thing as text when it starts with none. So `&ltimg` is stored
   as `&lt;img`, which shows as `<img` before and after, and `&bar` as `&amp;bar`. A
   reference written with its semicolon is kept as written, known name or not. One
-  exception depends on the Python version: on Python 3.10 to 3.13, `html.parser`
+  exception depends on the Python version: on Python 3.11 to 3.13, `html.parser`
   passes a reference that is the very last thing in the input along as text, so
   `x &lt` is stored as `x &amp;lt` and shows as `x &lt` rather than `x <`. The
   editor never writes a field that ends mid-reference.
@@ -99,7 +99,7 @@ decides what the stored value means:
   that is written as text rather than read the browser's way, so
   `<p>&#1a<img src=x onerror=alert(1)></p>` is stored as
   `<p>&amp;#1a&lt;img src=x onerror=alert(1)&gt;&lt;/p&gt;</p>` and the rest of
-  the field shows as typed. Python 3.10 to 3.13 store the same when no semicolon
+  the field shows as typed. Python 3.11 to 3.13 store the same when no semicolon
   comes later in the field; where one does, they pass `&#` along as text and
   parse what follows as markup, filtered as usual.
 - **Markup the field ends inside of is written as text, which is not how a browser

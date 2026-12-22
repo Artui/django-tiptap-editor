@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 
 from django_tiptap_editor.constants import DEFAULT_IMAGE_PROTOCOLS, DEFAULT_LINK_PROTOCOLS
-from django_tiptap_editor.forms.json_field import TipTapJSONFormField
+from django_tiptap_editor.forms.tiptap_json_form_field import TipTapJSONFormField
 from django_tiptap_editor.types.tiptap_value import TipTapValue
 from django_tiptap_editor.utils.get_extra_attributes import get_extra_attributes
 from django_tiptap_editor.utils.get_extra_extensions import get_extra_extensions

@@ -1,25 +1,3 @@
-"""Write the built-in HTML vocabulary where the JS tests can read it.
-
-EXTENSION_HTML_VOCABULARY is the server's statement of what the editor emits:
-the sanitiser keeps exactly the tags, attributes and style properties it lists.
-Nothing on the Python side can check that statement, because only the editor
-knows what it produces, and a Tiptap upgrade can teach an extension to parse and
-render something new without any Python file changing. Tiptap 3 did exactly
-that for link titles and table-cell alignment, and the editor showed both while
-every save stripped them.
-
-So the vocabulary is dumped to js/test/fixtures/html-vocabulary.json, and
-js/test/html-vocabulary.test.ts renders every attribute the editor's schema
-defines and asserts the output stays inside it. The same file carries the
-built-in extension names, which the JS registry restates as BUILTIN_NAMES.
-
-tests/test_js_vocabulary_mirror.py fails while the committed file differs from
-a fresh dump, so a vocabulary change cannot land without the JS side reading it.
-
-    uv run python scripts/dump_html_vocabulary.py          # rewrite the fixture
-    uv run python scripts/dump_html_vocabulary.py --check  # exit 1 if stale
-"""
-
 from __future__ import annotations
 
 import json
@@ -42,16 +20,7 @@ FEATURES_FIXTURE = ROOT / "js" / "test" / "fixtures" / "feature-model.json"
 
 
 def build() -> dict[str, object]:
-    """Return the vocabulary as plain JSON: names, the per-tag union, then the parts.
-
-    The union matches what get_html_schema builds for the built-ins, without the
-    project's TIPTAP_EXTRA_EXTENSIONS, which describe a consumer's extensions
-    rather than this editor. ``byExtension`` is the same table before the union,
-    and ``decorating`` and ``documentFeatures`` are the rest of what a restricted
-    field's allowlist and document are built from: the JS suite builds an editor
-    per feature and checks what it can emit and hold against them, so the editor
-    a field mounts and the allowlist that field is cleaned against cannot drift.
-    """
+    """The built-in vocabulary as plain JSON; a project's TIPTAP_EXTRA_EXTENSIONS stay out of it."""
     attributes: dict[str, set[str]] = {}
     styles: dict[str, set[str]] = {}
     for vocabulary in EXTENSION_HTML_VOCABULARY.values():
@@ -85,12 +54,7 @@ def build() -> dict[str, object]:
 
 
 def build_features() -> dict[str, object]:
-    """Return the feature model: the always-on core and the dependency closure.
-
-    The JS build restates both (a field configured without Django has no server
-    to resolve them), and js/test/feature-model.test.ts holds that restatement
-    equal to this, so a feature gained or a dependency added here fails there.
-    """
+    """The always-on core and the dependency closure, which the JS build restates."""
     return {
         "generatedBy": "scripts/dump_html_vocabulary.py",
         "core": sorted(FEATURE_CORE),

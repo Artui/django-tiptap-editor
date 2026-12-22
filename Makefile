@@ -4,7 +4,7 @@ help:
 	@echo "Available targets:"
 	@echo "  init             Sync deps (all groups) and install pre-commit hooks"
 	@echo "  test             Run pytest with coverage (100% required)"
-	@echo "  lint             Run ruff check + ty check"
+	@echo "  lint             Run ruff check, ty check and the import layers"
 	@echo "  lint-fix         Auto-fix lint issues with ruff"
 	@echo "  format           Format with ruff"
 	@echo "  format-check     Verify formatting"
@@ -31,6 +31,7 @@ test:
 lint:
 	uv run ruff check .
 	uv run ty check django_tiptap_editor
+	uv run lint-imports
 
 lint-fix:
 	uv run ruff check --fix .
