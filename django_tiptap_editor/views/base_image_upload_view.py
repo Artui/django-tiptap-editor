@@ -12,11 +12,12 @@ from django_tiptap_editor.views.image_upload_error import ImageUploadError
 class BaseImageUploadView(View):
     """Subclass and implement ``save()`` to wire your own storage."""
 
-    http_method_names = ["post"]
+    # django-stubs type it as an instance attribute, so ty refuses ``ClassVar``.
+    http_method_names = ["post"]  # noqa: RUF012
 
     def save(self, file: UploadedFile) -> str:
         """Persist ``file`` and return its public URL. Implemented by subclasses."""
-        raise NotImplementedError  # pragma: no cover
+        raise NotImplementedError
 
     def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> JsonResponse:
         upload = request.FILES.get("file")

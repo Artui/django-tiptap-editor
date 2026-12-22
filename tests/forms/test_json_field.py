@@ -11,8 +11,8 @@ from django.test import override_settings
 
 from django_tiptap_editor.constants import MAX_DOCUMENT_DEPTH, MAX_JSON_DEPTH, STORAGE_FORMAT_JSON
 from django_tiptap_editor.fields.tiptap_json_field import TipTapJSONField
-from django_tiptap_editor.forms.fields import TipTapFormField
-from django_tiptap_editor.forms.json_field import TipTapJSONFormField
+from django_tiptap_editor.forms.tiptap_form_field import TipTapFormField
+from django_tiptap_editor.forms.tiptap_json_form_field import TipTapJSONFormField
 from django_tiptap_editor.types.tiptap_value import TipTapValue
 from django_tiptap_editor.utils.render_doc import render_doc
 from django_tiptap_editor.utils.resolve_features import resolve_features

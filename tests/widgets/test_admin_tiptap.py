@@ -5,7 +5,7 @@ import json
 from django.test import override_settings
 
 from django_tiptap_editor.constants import CONFIG_ATTR, FEATURE_CORE
-from django_tiptap_editor.widgets.admin_tiptap import AdminTipTapWidget
+from django_tiptap_editor.widgets.admin_tiptap_widget import AdminTipTapWidget
 
 
 def test_admin_default_height_applied() -> None:

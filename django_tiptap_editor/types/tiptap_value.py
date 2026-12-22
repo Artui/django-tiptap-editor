@@ -24,7 +24,7 @@ class TipTapValue:
 
     def __post_init__(self) -> None:
         # Local import: ``utils`` needs ``HtmlSchema`` from here; module scope makes them cycle.
-        from django_tiptap_editor.utils.sanitize_html import sanitize_html
+        from django_tiptap_editor.utils.sanitize_html import sanitize_html  # noqa: PLC0415
 
         if not isinstance(self.doc, dict):
             raise ValidationError(_NOT_A_DOCUMENT.format(value=self.doc))

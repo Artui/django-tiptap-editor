@@ -46,7 +46,7 @@ INSTALLED_APPS = [
 
 ```python
 from django import forms
-from django_tiptap_editor.forms.fields import TipTapFormField
+from django_tiptap_editor.forms import TipTapFormField
 
 
 class ArticleForm(forms.Form):
@@ -57,7 +57,7 @@ In the admin:
 
 ```python
 from django.contrib import admin
-from django_tiptap_editor.admin.mixin import TipTapModelAdminMixin
+from django_tiptap_editor.admin import TipTapModelAdminMixin
 
 
 @admin.register(Article)

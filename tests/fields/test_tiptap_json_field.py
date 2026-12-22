@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import ast
+import importlib
+import inspect
 import json
 from pathlib import Path
 
@@ -18,7 +21,7 @@ from django_tiptap_editor.fields.tiptap_json_field import (
     TipTapJSONField,
     _unknown_types,
 )
-from django_tiptap_editor.forms.json_field import TipTapJSONFormField
+from django_tiptap_editor.forms.tiptap_json_form_field import TipTapJSONFormField
 from django_tiptap_editor.types.tiptap_value import TipTapValue
 from django_tiptap_editor.utils.render_doc import render_doc
 from tests.testapp.models import Article
@@ -433,10 +436,6 @@ def test_renderable_vocabulary_matches_the_renderer() -> None:
 
 def test_the_field_vocabulary_covers_everything_the_renderer_handles() -> None:
     """The reverse of the drift guard above: a type the renderer gains, this set lacks."""
-    import ast
-    import importlib
-    import inspect
-
     renderer = importlib.import_module("django_tiptap_editor.utils.render_doc")
 
     tree = ast.parse(inspect.getsource(renderer))

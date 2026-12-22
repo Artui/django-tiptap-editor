@@ -549,8 +549,9 @@ jobs:
 
       # The check is stdlib-only and takes no arguments beyond where to write
       # its report, so it runs the same way here as it does on a workstation.
-      # scripts/check_js_pins.py carries the reasoning; the exit codes are the
-      # interface: 0 clean, 1 drifted, anything else the check itself failed.
+      # The pins are exact, so a job that resolves what the manifest allows would
+      # only find them again; this one asks the registry what exists. The exit codes
+      # are the interface: 0 clean, 1 drifted, anything else the check itself failed.
       #
       # Drift is not a build failure. Upstream publishing a patch is news, and a
       # job that goes red for news teaches its reader to skip it -- by the time

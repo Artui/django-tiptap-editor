@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 
+import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile, UploadedFile
 from django.test import RequestFactory
 
@@ -44,3 +45,9 @@ def test_save_error_returns_400_with_message() -> None:
     response = FailUploadView.as_view()(request)
     assert response.status_code == 400
     assert json.loads(response.content)["error"] == "File too large."
+
+
+def test_a_view_that_does_not_implement_save_says_so() -> None:
+    request = rf.post("/upload/", {"file": SimpleUploadedFile("a.png", b"x")})
+    with pytest.raises(NotImplementedError):
+        BaseImageUploadView.as_view()(request)

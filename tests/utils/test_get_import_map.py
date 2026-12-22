@@ -6,7 +6,8 @@ from pathlib import Path
 from django.test import override_settings
 
 from django_tiptap_editor.constants import GLUE_IMPORT_SPECIFIERS, TIPTAP_VERSION
-from django_tiptap_editor.utils.get_import_map import default_import_map, get_import_map
+from django_tiptap_editor.utils.default_import_map import default_import_map
+from django_tiptap_editor.utils.get_import_map import get_import_map
 
 
 def test_default_pins_every_glue_specifier() -> None:
