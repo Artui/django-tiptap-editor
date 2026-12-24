@@ -297,7 +297,7 @@ def test_a_rerun_keeps_a_published_release_only(
     assert len(_created(calls)) == creates
 
 
-@pytest.mark.parametrize("newer", ["v1.2.0", "v1.10.0"])
+@pytest.mark.parametrize("newer", ["v1.1.1", "v1.2.0", "v1.10.0"])
 def test_a_rerun_behind_a_newer_release_leaves_its_docs(
     repo: Path, origin: Path, newer: str
 ) -> None:
@@ -448,10 +448,11 @@ def test_each_workflow_step_waits_for_its_own_output() -> None:
     gates = {}
     for step in workflow.read_text().split("\n      - ")[1:]:
         name = step.splitlines()[0].removeprefix("name: ")
-        gates[name] = re.findall(r"steps\.prepare\.outputs\.(\w+) == 'true'", step)
+        gates[name] = re.findall(r"^ {8}if: (.*(?:\n {9,}.*)*)", step, re.MULTILINE)
+    docs = "steps.prepare.outputs.docs == 'true' && hashFiles('mkdocs.yml') != ''"
     assert {name: found for name, found in gates.items() if found} == {
-        "Publish to PyPI": ["released"],
-        "Tag + GitHub Release": ["finalize"],
-        "Render coverage badge for the docs site": ["docs"],
-        "Deploy docs + coverage badge to gh-pages": ["docs"],
+        "Publish to PyPI": ["steps.prepare.outputs.released == 'true'"],
+        "Tag + GitHub Release": ["steps.prepare.outputs.finalize == 'true'"],
+        "Render coverage badge for the docs site": [docs],
+        "Deploy docs + coverage badge to gh-pages": [docs],
     }
