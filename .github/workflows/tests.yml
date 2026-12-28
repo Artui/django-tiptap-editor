@@ -4,9 +4,14 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The weekly run takes every pair, and can also be started by hand.
+  schedule:
+    - cron: "17 7 * * 0"
+  workflow_dispatch:
 
 concurrency:
-  group: tests-${{ github.ref }}
+  # Per event, so a push to main and the weekly run do not cancel each other.
+  group: tests-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Actions are pinned to a commit SHA rather than a tag: a tag is mutable, and an
@@ -37,6 +42,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # check-changelog compares a pull request's merge with the branch it merges into.
+          fetch-depth: 2
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
@@ -100,28 +108,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
-        django-version: ["4.2", "5.0", "5.1", "5.2", "6.0", "6.1"]
-        exclude:
-          # Django 4.2 supports Python 3.8–3.12
-          - python-version: "3.13"
-            django-version: "4.2"
-          - python-version: "3.14"
-            django-version: "4.2"
-          # Django 5.0 supports Python 3.10–3.12
-          - python-version: "3.13"
-            django-version: "5.0"
-          - python-version: "3.14"
-            django-version: "5.0"
-          # Django 5.1 supports Python 3.10–3.13
-          - python-version: "3.14"
-            django-version: "5.1"
-          # Django 6.0 requires Python 3.12+
-          - python-version: "3.11"
-            django-version: "6.0"
-          # Django 6.1 requires Python 3.12+
-          - python-version: "3.11"
-            django-version: "6.1"
+        # A pull request runs six pairs, with every supported Python and Django at
+        # least once. A push to main, the weekly run and a manual run take all 17.
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request' && '[
+            {"python-version": "3.11", "django-version": "4.2"},
+            {"python-version": "3.12", "django-version": "5.0"},
+            {"python-version": "3.13", "django-version": "5.1"},
+            {"python-version": "3.13", "django-version": "5.2"},
+            {"python-version": "3.12", "django-version": "6.0"},
+            {"python-version": "3.14", "django-version": "6.1"}
+          ]' || '[
+            {"python-version": "3.11", "django-version": "4.2"},
+            {"python-version": "3.11", "django-version": "5.0"},
+            {"python-version": "3.11", "django-version": "5.1"},
+            {"python-version": "3.11", "django-version": "5.2"},
+            {"python-version": "3.12", "django-version": "4.2"},
+            {"python-version": "3.12", "django-version": "5.0"},
+            {"python-version": "3.12", "django-version": "5.1"},
+            {"python-version": "3.12", "django-version": "5.2"},
+            {"python-version": "3.12", "django-version": "6.0"},
+            {"python-version": "3.12", "django-version": "6.1"},
+            {"python-version": "3.13", "django-version": "5.1"},
+            {"python-version": "3.13", "django-version": "5.2"},
+            {"python-version": "3.13", "django-version": "6.0"},
+            {"python-version": "3.13", "django-version": "6.1"},
+            {"python-version": "3.14", "django-version": "5.2"},
+            {"python-version": "3.14", "django-version": "6.0"},
+            {"python-version": "3.14", "django-version": "6.1"}
+          ]') }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
