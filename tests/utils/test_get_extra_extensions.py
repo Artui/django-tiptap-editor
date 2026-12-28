@@ -7,7 +7,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
 from django.test import override_settings
 
-from django_tiptap_editor.forms.fields import TipTapFormField
+from django_tiptap_editor.forms.tiptap_form_field import TipTapFormField
 from django_tiptap_editor.templatetags.tiptap import tiptap_html
 from django_tiptap_editor.types.tiptap_value import TipTapValue
 from django_tiptap_editor.utils.get_extra_extensions import get_extra_extensions

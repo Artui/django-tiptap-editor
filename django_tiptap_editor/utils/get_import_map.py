@@ -4,12 +4,7 @@ from typing import Any
 
 from django.conf import settings
 
-from django_tiptap_editor.constants import ESM_CDN, GLUE_IMPORT_SPECIFIERS, TIPTAP_VERSION
-
-
-def default_import_map() -> dict[str, str]:
-    """Pin every glue specifier to the validated TipTap version on the CDN."""
-    return {spec: f"{ESM_CDN}/{spec}@{TIPTAP_VERSION}" for spec in GLUE_IMPORT_SPECIFIERS}
+from django_tiptap_editor.utils.default_import_map import default_import_map
 
 
 def get_import_map() -> dict[str, Any]:

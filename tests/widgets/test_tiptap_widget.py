@@ -15,7 +15,7 @@ from django_tiptap_editor.constants import (
     FEATURE_CORE,
     STORAGE_ATTR,
 )
-from django_tiptap_editor.widgets.admin_tiptap import AdminTipTapWidget
+from django_tiptap_editor.widgets.admin_tiptap_widget import AdminTipTapWidget
 from django_tiptap_editor.widgets.tiptap_widget import TipTapWidget
 
 

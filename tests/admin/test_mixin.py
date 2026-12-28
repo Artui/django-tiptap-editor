@@ -12,11 +12,11 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.test import override_settings
 
-from django_tiptap_editor.admin.mixin import TipTapModelAdminMixin
+from django_tiptap_editor.admin.tiptap_model_admin_mixin import TipTapModelAdminMixin
 from django_tiptap_editor.constants import STORAGE_FORMAT_JSON
 from django_tiptap_editor.fields.tiptap_json_field import TipTapJSONField
-from django_tiptap_editor.forms.fields import TipTapFormField
-from django_tiptap_editor.widgets.admin_tiptap import AdminTipTapWidget
+from django_tiptap_editor.forms.tiptap_form_field import TipTapFormField
+from django_tiptap_editor.widgets.admin_tiptap_widget import AdminTipTapWidget
 from django_tiptap_editor.widgets.tiptap_widget import TipTapWidget
 from tests.testapp.models import Article
 

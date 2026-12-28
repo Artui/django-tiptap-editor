@@ -9,8 +9,8 @@ from django.test import override_settings
 
 from django_tiptap_editor.constants import STORAGE_FORMAT_JSON
 from django_tiptap_editor.fields.tiptap_json_field import TipTapJSONField
-from django_tiptap_editor.forms.fields import TipTapFormField
-from django_tiptap_editor.forms.json_field import TipTapJSONFormField
+from django_tiptap_editor.forms.tiptap_form_field import TipTapFormField
+from django_tiptap_editor.forms.tiptap_json_form_field import TipTapJSONFormField
 from django_tiptap_editor.templatetags.tiptap import tiptap_html
 from django_tiptap_editor.widgets.tiptap_widget import TipTapWidget
 

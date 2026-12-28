@@ -1,38 +1,6 @@
-"""Report what the next major line beyond each JS pin would cost, in corpus cases.
-
-    python scripts/price_next_line.py <vitest-report.json> <vitest.log> <npm-ls.json> \
-        <pinned-package.json> <out.md>
-
-`check_js_pins.py` already says a newer *line* exists -- Tiptap 3.x beyond a
-pinned 2.x, and so on -- and stops there, correctly: whether to cross a major is
-a migration decision no check can make. What it cannot say is what crossing
-would **cost**, and that is the number this writes down.
-
-The cost is measured in the only currency this package has for schema changes:
-the fidelity corpus. Forty-eight real-world documents through the production
-extension set, each its own test, each either preserving its content or not. A
-run against the newest line turns "a migration nobody has looked at in a year"
-into "41 of 48 still round-trip, and here are the seven that do not" -- which is
-a scope rather than a fear, and it moves on its own as upstream fixes things.
-
-**This never fails a build and never proposes a bump.** It reports. The pins in
-`js/package.json` have not moved and nothing shipped is affected; what the report
-buys is that the decision is repriced weekly instead of aging quietly.
-
-Two failure modes are reported rather than hidden, because both are answers:
-
-- the install or the type-check falls over, which prices the migration as
-  "blocked before the corpus can even run" -- more useful than a missing number,
-  and only useful at all if the report quotes what fell over (see
-  ``_error_section``);
-- a corpus case that is currently a documented *normalization* starts round-
-  tripping exactly. The suite treats that as a failure on purpose (the exception
-  should be deleted), so a raw pass count would score an improvement as a
-  regression. Those are counted separately and named.
-"""
-
 from __future__ import annotations
 
+import hashlib
 import json
 import pathlib
 import re
@@ -83,20 +51,7 @@ def _packages(npm_ls: dict[str, object]) -> dict[str, str]:
 
 
 def _cases(report: dict[str, object]) -> tuple[list[str], list[str], list[str]]:
-    """The corpus cases that held, that did not, and that never ran.
-
-    Read out of the per-assertion results rather than the suite totals, because
-    the totals count the whole file: one unrelated test in the same run would
-    move a number that is supposed to mean "documents that survived".
-
-    **The third list is the one that matters most, and it was found the hard
-    way.** The suite builds one editor in ``beforeAll``; if that throws -- which
-    is exactly what a breaking upstream change does first -- vitest marks every
-    case *skipped*, not failed. Counting "not passed" as "did not hold" scored
-    that as 48 documents losing content, when the truth was that none had been
-    measured. A wrong number is worse than a missing one here, because the whole
-    job exists to be believed without re-running it.
-    """
+    """The corpus cases that held, broke and never ran: a throw in ``beforeAll`` skips them all."""
     held: list[str] = []
     broke: list[str] = []
     unrun: list[str] = []
@@ -129,23 +84,7 @@ def _trim(lines: list[str]) -> list[str]:
 
 
 def _error_section(log: str) -> tuple[str, list[str]]:
-    """The first error section vitest's default reporter printed, and its title.
-
-    **This exists because the JSON report does not carry it.** When the suite's
-    ``beforeAll`` throws -- the front door a breaking major falls over first --
-    vitest's JSON reporter records every case as skipped, the suite as failed,
-    and the suite's ``message`` as an empty string. The error itself is printed
-    only by the default reporter, under a "Failed Suites" divider. Before this
-    read it, the issue said the run's log named the error while the workflow
-    ran the JSON reporter alone, so the report priced the migration as blocked
-    and nobody could see by what.
-
-    Any titled section is taken, not only that one: a vitest that cannot load
-    its config prints a "Startup Error" section instead, which runs to the end
-    of the output rather than to a closing divider, and writes no JSON at all.
-    With no section, the title is empty and the lines are the last ones the
-    output had, since whatever ended it is the nearest thing to a cause.
-    """
+    """The first error section vitest printed and its title; the JSON report leaves it empty."""
     lines = _ANSI.sub("", log).splitlines()
     for index, line in enumerate(lines):
         header = _SECTION.match(line)
@@ -167,14 +106,7 @@ def _major(version: str | None) -> int | None:
 
 
 def _no_newer_major(resolved: dict[str, str], pinned: dict[str, object]) -> bool:
-    """Whether the newest Tiptap this run resolved is inside the pinned major.
-
-    The job sets every Tiptap package to ``latest``, which is the next major
-    only while one exists. Once the pins have crossed it, ``latest`` is the
-    pinned line again, and a corpus run against it would be reported as "every
-    case held" under a heading about crossing a major -- a true number
-    answering a question nobody asked.
-    """
+    """Whether ``latest`` is still inside the pinned major, so that there is nothing to price."""
     dependencies = pinned.get("dependencies")
     pin = dependencies.get("@tiptap/core") if isinstance(dependencies, dict) else None
     pinned_major = _major(pin if isinstance(pin, str) else None)
@@ -185,14 +117,7 @@ def _no_newer_major(resolved: dict[str, str], pinned: dict[str, object]) -> bool
 
 
 def _fingerprint(held: list[str], broke: list[str], resolved: dict[str, str]) -> str:
-    """A digest of the answer, so an unchanged answer is not re-announced.
-
-    Deliberately covers the resolved versions as well as the counts: the same
-    score against a newer upstream is a different fact, and the point of the
-    report is to notice when upstream moves.
-    """
-    import hashlib
-
+    """A digest of the answer, versions included: the same score on a newer upstream is news."""
     payload = json.dumps(
         {"held": sorted(held), "broke": sorted(broke), "resolved": resolved},
         sort_keys=True,
@@ -206,7 +131,6 @@ def render(
     npm_ls: dict[str, object],
     pinned: dict[str, object],
 ) -> str:
-    """The markdown body of the issue."""
     resolved = _packages(npm_ls)
     held, broke, unrun = _cases(report)
     measured = len(held) + len(broke)
@@ -304,9 +228,6 @@ def render(
         lines += [f"| `{name}` | {version} |" for name, version in tiptap.items()]
         lines.append("")
         if other:
-            # Named explicitly because the toolchain being *held* is what makes the
-            # number attributable: an earlier version of this job moved everything
-            # at once and a jsdom/Node incompatibility read as a schema failure.
             lines += [
                 "Held at their committed pins, so the result above is attributable",
                 "to the schema rather than to the test toolchain: "
@@ -326,12 +247,7 @@ def render(
 
 
 def _load(path: str) -> dict[str, object]:
-    """Parse a JSON file, or return an empty document if the step never wrote one.
-
-    A missing or malformed file is the "it fell over" case, which `render`
-    reports as no cases found rather than crashing -- the report is the whole
-    point of the job, so it has to survive the thing it is reporting on.
-    """
+    """Parse a JSON file; one missing or malformed reads as empty, which ``render`` reports."""
     try:
         loaded = json.loads(pathlib.Path(path).read_text())
     except (OSError, ValueError):

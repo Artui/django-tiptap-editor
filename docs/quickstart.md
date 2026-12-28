@@ -4,7 +4,7 @@
 
 ```python
 from django import forms
-from django_tiptap_editor.forms.fields import TipTapFormField
+from django_tiptap_editor.forms import TipTapFormField
 
 
 class ArticleForm(forms.Form):
@@ -47,7 +47,7 @@ the same allowlist the form field applied on the way in:
 
 ```python
 from django.contrib import admin
-from django_tiptap_editor.admin.mixin import TipTapModelAdminMixin
+from django_tiptap_editor.admin import TipTapModelAdminMixin
 
 
 @admin.register(Article)

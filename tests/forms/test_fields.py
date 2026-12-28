@@ -11,7 +11,7 @@ from django.template import Context, Template
 from django.test import override_settings
 
 from django_tiptap_editor.constants import MAX_DOCUMENT_DEPTH
-from django_tiptap_editor.forms.fields import TipTapFormField
+from django_tiptap_editor.forms.tiptap_form_field import TipTapFormField
 from django_tiptap_editor.utils.resolve_features import resolve_features
 from django_tiptap_editor.widgets.tiptap_widget import TipTapWidget
 

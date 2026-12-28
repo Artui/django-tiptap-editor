@@ -21,12 +21,12 @@ every dependency included and sorted, whichever `get_config` produced it. See
 
 ### `AdminTipTapWidget(TipTapWidget)`
 
-`django_tiptap_editor.widgets.admin_tiptap.AdminTipTapWidget` — admin-sized variant
+`django_tiptap_editor.widgets.AdminTipTapWidget` — admin-sized variant
 (taller default via `admin_defaults`).
 
 ### `TipTapModelAdminMixin`
 
-`django_tiptap_editor.admin.mixin.TipTapModelAdminMixin` — mix in before
+`django_tiptap_editor.admin.TipTapModelAdminMixin` — mix in before
 `admin.ModelAdmin`. Swaps `AdminTipTapWidget` onto `TextField`s, and makes their form field a
 `TipTapFormField` so the admin cleans them, unless the admin names its own `form_class` for
 `TextField` in `formfield_overrides` or the field in `Meta.field_classes`.
@@ -80,7 +80,7 @@ change the answer, and no startup check can call them; silence it with
 
 ### `TipTapFormField(forms.CharField)`
 
-`django_tiptap_editor.forms.fields.TipTapFormField` — a `CharField` whose default widget
+`django_tiptap_editor.forms.TipTapFormField` — a `CharField` whose default widget
 is `TipTapWidget`. It cleans with `sanitize_html` against `get_html_schema(config)`, where
 `config` is its widget's merged config, so a field restricted by `features` stores only what
 those features emit. A widget that is not a `TipTapWidget` gets the unrestricted allowlist.

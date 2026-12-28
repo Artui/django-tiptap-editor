@@ -11,8 +11,8 @@ from django.test import override_settings
 
 from django_tiptap_editor.constants import MAX_DOCUMENT_DEPTH, MAX_JSON_DEPTH, STORAGE_FORMAT_JSON
 from django_tiptap_editor.fields.tiptap_json_field import TipTapJSONField
-from django_tiptap_editor.forms.fields import TipTapFormField
-from django_tiptap_editor.forms.json_field import TipTapJSONFormField
+from django_tiptap_editor.forms.tiptap_form_field import TipTapFormField
+from django_tiptap_editor.forms.tiptap_json_form_field import TipTapJSONFormField
 from django_tiptap_editor.types.tiptap_value import TipTapValue
 from django_tiptap_editor.utils.render_doc import render_doc
 from django_tiptap_editor.utils.resolve_features import resolve_features
@@ -22,10 +22,10 @@ DOC = {"type": "doc", "content": [{"type": "paragraph"}]}
 
 
 # Bodies ``json.loads`` raises on with something other than JSONDecodeError. The
-# decoder's depth limit is the recursion limit on Python 3.10 and 3.11, about ten
+# decoder's depth limit is the recursion limit on Python 3.11, about ten
 # thousand on 3.12 and 3.13, and the C stack on 3.14 (some 74,000 levels on an
 # 8 MB stack), so a million levels is past every one of them for a 2 MB string.
-# The integer is past the 4300-digit conversion limit Python 3.10.7 introduced.
+# The integer is past the 4300-digit conversion limit of ``int``.
 _UNDECODABLE = [
     pytest.param(
         '{"doc": {"type": "doc", "attrs": ' + "[" * 1_000_000 + "]" * 1_000_000 + '}, "html": ""}',
